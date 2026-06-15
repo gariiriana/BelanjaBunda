@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:belanjabunda/features/auth/data/models/user_model.dart';
 import 'package:belanjabunda/features/auth/domain/repositories/auth_repository.dart';
 
@@ -75,8 +77,51 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel?> signInWithGoogle() async {
-    // Note: Google Sign In requires extra package google_sign_in and native setup.
-    // For production-readiness, we provide a placeholder flow that integrates easily.
-    throw UnimplementedError('Google Sign In membutuhkan konfigurasi platform.');
+    firebase.UserCredential userCredential;
+    
+    if (kIsWeb) {
+      final googleProvider = firebase.GoogleAuthProvider();
+      googleProvider.addScope('email');
+      googleProvider.addScope('profile');
+      userCredential = await _firebaseAuth.signInWithPopup(googleProvider);
+    } else {
+      final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+      GoogleSignInAccount? googleUser;
+      try {
+        googleUser = await googleSignIn.authenticate();
+      } catch (e) {
+        return null;
+      }
+
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      final firebase.AuthCredential credential = firebase.GoogleAuthProvider.credential(
+        accessToken: null,
+        idToken: googleAuth.idToken,
+      );
+
+      userCredential = await _firebaseAuth.signInWithCredential(credential);
+    }
+
+    final firebase.User? firebaseUser = userCredential.user;
+    if (firebaseUser == null) return null;
+
+    final doc = await _firestore.collection('users').doc(firebaseUser.uid).get();
+    if (doc.exists && doc.data() != null) {
+      return UserModel.fromMap(doc.data()!, firebaseUser.uid);
+    }
+
+    final user = UserModel(
+      uid: firebaseUser.uid,
+      fullName: firebaseUser.displayName ?? 'Pelanggan Google',
+      phoneNumber: firebaseUser.phoneNumber ?? '',
+      email: firebaseUser.email ?? '',
+      photoUrl: firebaseUser.photoURL ?? '',
+      role: 'customer',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    await _firestore.collection('users').doc(firebaseUser.uid).set(user.toMap());
+    return user;
   }
 }

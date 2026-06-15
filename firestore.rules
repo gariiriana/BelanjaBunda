@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Helper to get user document data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isCourier() {
+      return hasRole('courier');
+    }
+
+    // USERS COLLECTION
+    match /users/{uid} {
+      allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // PRODUCTS COLLECTION
+    match /products/{productId} {
+      allow read: if true; // anyone can browse catalog
+      allow write: if isAdmin(); // only admin can add/edit/delete products
+    }
+
+    // ORDERS COLLECTION
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.courierId == request.auth.uid ||
+        isAdmin() ||
+        (isCourier() && resource.data.orderStatus == 'pending' && resource.data.courierId == '')
+      );
+      
+      allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
+      
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        // Customers can cancel their own pending order
+        (resource.data.customerId == request.auth.uid && request.resource.data.orderStatus == 'cancelled' && resource.data.orderStatus == 'pending') ||
+        // Couriers can accept a pending order or update status of their assigned order
+        (isCourier() && (
+          // Assigning courier to himself
+          (resource.data.orderStatus == 'pending' && request.resource.data.courierId == request.auth.uid && request.resource.data.orderStatus == 'assigned') ||
+          // Updating status of their own assigned order
+          (resource.data.courierId == request.auth.uid && (
+            request.resource.data.orderStatus == 'shopping' ||
+            request.resource.data.orderStatus == 'picked_up' ||
+            request.resource.data.orderStatus == 'on_delivery' ||
+            request.resource.data.orderStatus == 'delivered'
+          ))
+        ))
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // SHOPPING REQUESTS (TITIP BELANJA) COLLECTION
+    match /shopping_requests/{requestId} {
+      allow read: if isAuthenticated() && (
+        resource.data.customerId == request.auth.uid ||
+        isAdmin()
+      );
+      
+      allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
+      
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (resource.data.customerId == request.auth.uid && request.resource.data.status == 'cancelled' && resource.data.status == 'pending')
+      );
+      
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -17,7 +17,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  String _selectedRole = 'customer'; // Default role
 
   @override
   void dispose() {
@@ -35,7 +34,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             password: _passwordController.text,
             fullName: _nameController.text.trim(),
             phoneNumber: _phoneController.text.trim(),
-            role: _selectedRole,
+            role: 'customer',
           );
     }
   }
@@ -57,16 +56,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daftar Akun Baru'),
+        title: const Text(
+          'Daftar Akun Baru',
+          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.primary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Form(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Colors.white,
+              Color(0xfff4f7f5),
+              Color(0xffe2ebe3),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,65 +177,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-
-                // Role Selection
-                const Text(
-                  'Daftar Sebagai:',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ChoiceChip(
-                        label: const Center(child: Text('Bunda / Pembeli')),
-                        selected: _selectedRole == 'customer',
-                        onSelected: (selected) {
-                          if (selected) setState(() => _selectedRole = 'customer');
-                        },
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _selectedRole == 'customer' ? Colors.white : AppColors.textDark,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ChoiceChip(
-                        label: const Center(child: Text('Kurir')),
-                        selected: _selectedRole == 'courier',
-                        onSelected: (selected) {
-                          if (selected) setState(() => _selectedRole = 'courier');
-                        },
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _selectedRole == 'courier' ? Colors.white : AppColors.textDark,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    // Hidden admin selection for development
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ChoiceChip(
-                        label: const Center(child: Text('Admin')),
-                        selected: _selectedRole == 'admin',
-                        onSelected: (selected) {
-                          if (selected) setState(() => _selectedRole = 'admin');
-                        },
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _selectedRole == 'admin' ? Colors.white : AppColors.textDark,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 32),
 
                 if (authState is AuthLoading)
@@ -233,6 +191,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

@@ -29,13 +29,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       appBar: AppBar(
         title: const Text(
           'Admin BelanjaBunda',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
         ),
-        backgroundColor: AppColors.primary,
-        elevation: 0,
+        backgroundColor: Colors.white,
+        elevation: 0.5,
+        iconTheme: const IconThemeData(color: AppColors.primary),
         actions: [
           IconButton(
-            icon: const Icon(Icons.exit_to_app_rounded, color: Colors.white),
+            icon: const Icon(Icons.exit_to_app_rounded, color: AppColors.primary),
             onPressed: () => ref.read(authProvider.notifier).logout(),
           ),
         ],

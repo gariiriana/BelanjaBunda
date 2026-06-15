@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:belanjabunda/core/theme/colors.dart';
@@ -33,21 +34,18 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.shopping_basket_rounded, color: Colors.white),
-            const SizedBox(width: 8),
-            Text(
-              'BelanjaBunda',
-              style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-            ),
-          ],
+        title: Image.asset(
+          'assets/images/logo.png',
+          height: 38,
+          fit: BoxFit.contain,
         ),
-        backgroundColor: AppColors.primary,
-        elevation: 0,
+        centerTitle: false,
+        backgroundColor: Colors.white,
+        elevation: 0.5,
+        iconTheme: const IconThemeData(color: AppColors.primary),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+            icon: const Icon(Icons.notifications_none_rounded, color: AppColors.primary),
             onPressed: () {},
           ),
         ],
@@ -1089,9 +1087,28 @@ class _ProfileTab extends ConsumerWidget {
                         'Order #${order.orderId.substring(0, 6).toUpperCase()}',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: Text(
-                        'Total: Rp ${order.totalPrice.toStringAsFixed(0)} • ${order.paymentMethod}',
-                        style: const TextStyle(fontSize: 12),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total: Rp ${order.totalPrice.toStringAsFixed(0)} • ${order.paymentMethod}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          if (order.deliveryProof.isNotEmpty)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.photo, size: 14, color: AppColors.primary),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Lihat Bukti Foto POD',
+                                    style: TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1108,6 +1125,46 @@ class _ProfileTab extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      onTap: order.deliveryProof.isEmpty
+                          ? null
+                          : () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Bukti Foto Pengiriman (POD)'),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        height: 200,
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.grey.shade300),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        clipBehavior: Clip.antiAlias,
+                                        child: Image.memory(
+                                          base64Decode(order.deliveryProof),
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      const Text(
+                                        'Pesanan telah berhasil diterima di tempat tujuan.',
+                                        style: TextStyle(fontSize: 13, color: AppColors.textGrey),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text('Tutup'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                     ),
                   );
                 },

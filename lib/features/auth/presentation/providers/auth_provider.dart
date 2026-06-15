@@ -103,6 +103,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = AuthError(e.toString());
     }
   }
+
+  Future<void> loginWithGoogle() async {
+    state = const AuthLoading();
+    try {
+      final user = await _authRepository.signInWithGoogle();
+      if (user != null) {
+        state = Authenticated(user);
+      } else {
+        state = const Unauthenticated();
+      }
+    } catch (e) {
+      state = AuthError(e.toString());
+    }
+  }
 }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {

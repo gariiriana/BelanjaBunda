@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:belanjabunda/core/theme/colors.dart';
 import 'package:belanjabunda/features/auth/presentation/providers/auth_provider.dart';
 
 // Import Screens (we will create them next)
@@ -91,23 +92,17 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.shopping_basket, size: 80, color: Color(0xff2e7d32)),
-            SizedBox(height: 16),
-            Text(
-              'BelanjaBunda',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Color(0xff2e7d32),
-              ),
+            Image.asset(
+              'assets/images/logo.png',
+              height: 150,
             ),
-            SizedBox(height: 16),
-            CircularProgressIndicator(color: Color(0xff2e7d32)),
+            const SizedBox(height: 24),
+            const CircularProgressIndicator(color: AppColors.primary),
           ],
         ),
       ),

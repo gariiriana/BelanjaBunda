@@ -18,6 +18,7 @@ class OrderModel {
   final String orderStatus; // pending / confirmed / assigned / shopping / picked_up / on_delivery / delivered / completed / cancelled
   final String address;
   final String notes;
+  final String deliveryProof;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -36,6 +37,7 @@ class OrderModel {
     required this.orderStatus,
     required this.address,
     required this.notes,
+    this.deliveryProof = '',
     required this.createdAt,
     required this.updatedAt,
   });
@@ -56,6 +58,7 @@ class OrderModel {
       'orderStatus': orderStatus,
       'address': address,
       'notes': notes,
+      'deliveryProof': deliveryProof,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
@@ -77,6 +80,7 @@ class OrderModel {
       orderStatus: map['orderStatus'] ?? 'pending',
       address: map['address'] ?? '',
       notes: map['notes'] ?? '',
+      deliveryProof: map['deliveryProof'] ?? '',
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -164,6 +168,15 @@ class OrderService {
   Future<void> updateOrderStatus(String orderId, String status) async {
     await _firestore.collection('orders').doc(orderId).update({
       'orderStatus': status,
+      'updatedAt': Timestamp.fromDate(DateTime.now()),
+    });
+  }
+
+  Future<void> completeOrderWithProof(String orderId, String deliveryProofBase64) async {
+    await _firestore.collection('orders').doc(orderId).update({
+      'orderStatus': 'delivered',
+      'deliveryProof': deliveryProofBase64,
+      'paymentStatus': 'paid', // cash on delivery is completed and paid
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     });
   }
