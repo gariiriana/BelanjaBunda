@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624677235506",
+    "project_id": "belanjabunda-520d8",
+    "storage_bucket": "belanjabunda-520d8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624677235506:android:e121bb572a4e216d3b852b",
+        "android_client_info": {
+          "package_name": "com.gaririana.belanjabunda"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVtqXSWbser9tLwC9Cw7QMXSri5SNx9vI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
