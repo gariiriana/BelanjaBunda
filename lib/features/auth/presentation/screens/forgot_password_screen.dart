@@ -37,69 +37,61 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          'Lupa Kata Sandi',
-          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.primary),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
           onPressed: () => context.pop(),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.white,
-              Color(0xfff4f7f5),
-              Color(0xffe2ebe3),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-          padding: const EdgeInsets.all(24.0),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.lock_reset_rounded,
-                  size: 80,
-                  color: AppColors.primary,
+                const SizedBox(height: 40),
+                // Premium Lock Icon / Illustration from Stitch
+                const Center(
+                  child: Icon(
+                    Icons.lock_open_rounded,
+                    size: 80,
+                    color: AppColors.primary,
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 32),
+                
+                // Typography matching Stitch Forgot Password
                 const Text(
-                  'Atur Ulang Sandi',
+                  'Lupa Kata Sandi',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Masukkan email Anda yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.',
+                  'Masukkan email Anda untuk menerima instruksi pengubahan ulang kata sandi.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     color: AppColors.textGrey,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 40),
+
+                // Email input rounded 16
                 TextFormField(
                   controller: _emailController,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    hintText: 'Email',
                     prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   ),
                   keyboardType: TextInputType.emailAddress,
@@ -113,17 +105,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _submit,
-                  child: const Text('Kirim Tautan Reset'),
+                const SizedBox(height: 32),
+
+                // Action Button "Kirim Instruksi"
+                SizedBox(
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: _submit,
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Kirim Instruksi',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

@@ -1,93 +1,101 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions
+    
+    // Helper function to check if the user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
-
-    function isOwner(uid) {
-      return isAuthenticated() && request.auth.uid == uid;
+    
+    // Helper function to get user's role from the users collection
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
-
-    // Helper to get user document data
-    function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-
+    
+    // Helper function to check if user has a specific role
     function hasRole(role) {
-      return isAuthenticated() && getUserData().role == role;
+      return isAuthenticated() && getUserRole() == role;
     }
-
+    
+    // Helper function to check if user is admin
     function isAdmin() {
       return hasRole('admin');
     }
-
+    
+    // Helper function to check if user is courier
     function isCourier() {
       return hasRole('courier');
     }
-
-    // USERS COLLECTION
-    match /users/{uid} {
-      allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
-      allow create: if isAuthenticated() && request.auth.uid == uid;
-      allow update, delete: if isAdmin();
+    
+    // Helper function to check if user is customer
+    function isCustomer() {
+      return hasRole('customer');
     }
 
-    // PRODUCTS COLLECTION
-    match /products/{productId} {
-      allow read: if true; // anyone can browse catalog
-      allow write: if isAdmin(); // only admin can add/edit/delete products
-    }
-
-    // ORDERS COLLECTION
-    match /orders/{orderId} {
-      allow read: if isAuthenticated() && (
-        resource.data.customerId == request.auth.uid ||
-        resource.data.courierId == request.auth.uid ||
-        isAdmin() ||
-        (isCourier() && resource.data.orderStatus == 'pending' && resource.data.courierId == '')
-      );
+    // --- Users Collection ---
+    match /users/{userId} {
+      // Users can read their own data. Admin & Couriers can read all users (e.g., to contact customers for deliveries)
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin() || isCourier());
       
-      allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
+      // Anyone authenticated can create their own profile, but must register as a customer (unless admin)
+      allow create: if isAuthenticated() && request.auth.uid == userId && (request.resource.data.role == 'customer' || isAdmin());
       
-      allow update: if isAuthenticated() && (
-        isAdmin() ||
-        // Customers can cancel their own pending order
-        (resource.data.customerId == request.auth.uid && request.resource.data.orderStatus == 'cancelled' && resource.data.orderStatus == 'pending') ||
-        // Couriers can accept a pending order or update status of their assigned order
-        (isCourier() && (
-          // Assigning courier to himself
-          (resource.data.orderStatus == 'pending' && request.resource.data.courierId == request.auth.uid && request.resource.data.orderStatus == 'assigned') ||
-          // Updating status of their own assigned order
-          (resource.data.courierId == request.auth.uid && (
-            request.resource.data.orderStatus == 'shopping' ||
-            request.resource.data.orderStatus == 'picked_up' ||
-            request.resource.data.orderStatus == 'on_delivery' ||
-            request.resource.data.orderStatus == 'delivered'
-          ))
-        ))
-      );
-      
+      // Users can update their profile, but cannot change their role (only admin can change roles)
+      allow update: if isAuthenticated() && request.auth.uid == userId && 
+                    (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) || isAdmin());
+                    
+      // Only admin can delete users
       allow delete: if isAdmin();
     }
 
-    // SHOPPING REQUESTS (TITIP BELANJA) COLLECTION
-    match /shopping_requests/{requestId} {
-      allow read: if isAuthenticated() && (
+    // --- Products Collection ---
+    match /products/{productId} {
+      // Anyone (even unauthenticated) can view the products catalog
+      allow read: if true;
+      
+      // Only admins can add, update, or delete products
+      allow write: if isAdmin();
+    }
+
+    // --- Orders Collection ---
+    match /orders/{orderId} {
+      // Customers can read their own orders. Admin & Couriers can read all orders
+      allow read: if isAuthenticated() && (resource.data.customerId == request.auth.uid || isAdmin() || isCourier());
+      
+      // Customers can create orders where they are the customer
+      allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
+      
+      // Customers can update their own orders (e.g., cancel before dispatch)
+      // Couriers can update orders assigned to them or update status
+      // Admins can update any order
+      allow update: if isAuthenticated() && (
         resource.data.customerId == request.auth.uid ||
+        isCourier() ||
         isAdmin()
       );
       
+      // Only admins can delete order records
+      allow delete: if isAdmin();
+    }
+
+    // --- Shopping Requests (Titip Belanja) Collection ---
+    match /shopping_requests/{requestId} {
+      // Customers can read their own requests. Admin & Couriers can read all requests
+      allow read: if isAuthenticated() && (resource.data.customerId == request.auth.uid || isAdmin() || isCourier());
+      
+      // Customers can create requests for themselves
       allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
       
+      // Customers can update their own requests (e.g., change request text)
+      // Couriers can update requests to estimate price or assign themselves
+      // Admins can update any request
       allow update: if isAuthenticated() && (
-        isAdmin() ||
-        (resource.data.customerId == request.auth.uid && request.resource.data.status == 'cancelled' && resource.data.status == 'pending')
+        resource.data.customerId == request.auth.uid ||
+        isCourier() ||
+        isAdmin()
       );
       
+      // Only admins can delete requests
       allow delete: if isAdmin();
     }
   }

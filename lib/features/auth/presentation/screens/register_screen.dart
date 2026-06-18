@@ -17,6 +17,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   @override
   void dispose() {
@@ -24,6 +25,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -55,62 +57,48 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          'Daftar Akun Baru',
-          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.primary),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
           onPressed: () => context.pop(),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.white,
-              Color(0xfff4f7f5),
-              Color(0xffe2ebe3),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+          child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Header Teks
                 const Text(
-                  'Mulai Belanja Praktis!',
+                  'Daftar Akun Baru',
                   style: TextStyle(
                     fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.primary,
                   ),
                 ),
+                const SizedBox(height: 8),
                 const Text(
-                  'Buat akun baru untuk menikmati gratis ongkir dan pengiriman cepat.',
+                  'Bergabunglah untuk kemudahan belanja kebutuhan keluarga',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     color: AppColors.textGrey,
                   ),
                 ),
                 const SizedBox(height: 32),
-                
-                // Name Input
+
+                // Full Name
                 TextFormField(
                   controller: _nameController,
                   decoration: const InputDecoration(
-                    labelText: 'Nama Lengkap',
-                    prefixIcon: Icon(Icons.person_outline, color: AppColors.primary),
+                    hintText: 'Full Name',
+                    prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.primary),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -121,11 +109,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Phone Input
+                // Phone Number
                 TextFormField(
                   controller: _phoneController,
                   decoration: const InputDecoration(
-                    labelText: 'Nomor Telepon',
+                    hintText: 'Phone Number',
                     prefixIcon: Icon(Icons.phone_outlined, color: AppColors.primary),
                   ),
                   keyboardType: TextInputType.phone,
@@ -138,11 +126,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Email Input
+                // Email
                 TextFormField(
                   controller: _emailController,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    hintText: 'Email',
                     prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   ),
                   keyboardType: TextInputType.emailAddress,
@@ -158,12 +146,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Password Input
+                // Password
                 TextFormField(
                   controller: _passwordController,
                   decoration: const InputDecoration(
-                    labelText: 'Kata Sandi',
-                    prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
+                    hintText: 'Password',
+                    prefixIcon: Icon(Icons.lock_outline_rounded, color: AppColors.primary),
                   ),
                   obscureText: true,
                   validator: (value) {
@@ -176,22 +164,80 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+
+                // Confirm Password
+                TextFormField(
+                  controller: _confirmPasswordController,
+                  decoration: const InputDecoration(
+                    hintText: 'Confirm Password',
+                    prefixIcon: Icon(Icons.lock_reset_rounded, color: AppColors.primary),
+                  ),
+                  obscureText: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Konfirmasi kata sandi tidak boleh kosong';
+                    }
+                    if (value != _passwordController.text) {
+                      return 'Kata sandi tidak cocok';
+                    }
+                    return null;
+                  },
+                ),
                 const SizedBox(height: 32),
 
-                if (authState is AuthLoading)
-                  const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                else
-                  ElevatedButton(
-                    onPressed: _submit,
-                    child: const Text('Daftar'),
-                  ),
+                // Submit Button
+                SizedBox(
+                  height: 56,
+                  child: authState is AuthLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(color: AppColors.primary),
+                        )
+                      : ElevatedButton(
+                          onPressed: _submit,
+                          style: ElevatedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Daftar',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 32),
+
+                // Login Link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Sudah punya akun? ',
+                      style: TextStyle(color: AppColors.textGrey, fontSize: 14),
+                    ),
+                    GestureDetector(
+                      onTap: () => context.pop(),
+                      child: const Text(
+                        'Masuk',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

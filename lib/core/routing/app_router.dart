@@ -4,11 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:belanjabunda/core/theme/colors.dart';
 import 'package:belanjabunda/features/auth/presentation/providers/auth_provider.dart';
 
-// Import Screens (we will create them next)
+// Import Screens
 import 'package:belanjabunda/features/auth/presentation/screens/login_screen.dart';
 import 'package:belanjabunda/features/auth/presentation/screens/register_screen.dart';
 import 'package:belanjabunda/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:belanjabunda/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:belanjabunda/features/customer/presentation/screens/customer_home_screen.dart';
+import 'package:belanjabunda/features/customer/presentation/screens/category_products_screen.dart';
+import 'package:belanjabunda/features/customer/presentation/screens/notifications_screen.dart';
+import 'package:belanjabunda/features/customer/presentation/screens/promo_voucher_screen.dart';
+import 'package:belanjabunda/features/customer/presentation/screens/pilih_lokasi_screen.dart';
+import 'package:belanjabunda/features/customer/presentation/screens/gabung_member_screen.dart';
 import 'package:belanjabunda/features/courier/presentation/screens/courier_dashboard_screen.dart';
 import 'package:belanjabunda/features/admin/presentation/screens/admin_dashboard_screen.dart';
 
@@ -20,14 +26,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final isLoggingIn = state.matchedLocation == '/login' ||
           state.matchedLocation == '/register' ||
-          state.matchedLocation == '/forgot-password';
+          state.matchedLocation == '/forgot-password' ||
+          state.matchedLocation == '/onboarding';
 
       if (authState is AuthInitial || authState is AuthLoading) {
         return null; // Stay on current screen during loading (Splash)
       }
 
       if (authState is Unauthenticated) {
-        return isLoggingIn ? null : '/login';
+        return isLoggingIn ? null : '/onboarding';
       }
 
       if (authState is Authenticated) {
@@ -60,6 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
       ),
@@ -74,6 +85,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/customer',
         builder: (context, state) => const CustomerHomeScreen(),
+      ),
+      GoRoute(
+        path: '/customer/category/:id',
+        builder: (context, state) => CategoryProductsScreen(
+          categoryId: state.pathParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/customer/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/customer/promo-voucher',
+        builder: (context, state) => const PromoVoucherScreen(),
+      ),
+      GoRoute(
+        path: '/customer/pilih-lokasi',
+        builder: (context, state) => const PilihLokasiScreen(),
+      ),
+      GoRoute(
+        path: '/customer/gabung-member',
+        builder: (context, state) => const GabungMemberScreen(),
       ),
       GoRoute(
         path: '/courier',
@@ -93,16 +126,35 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
               'assets/images/logo.png',
-              height: 150,
+              height: 160,
+              fit: BoxFit.contain,
             ),
             const SizedBox(height: 24),
-            const CircularProgressIndicator(color: AppColors.primary),
+            const Text(
+              'Belanja Mudah, Bunda Tenang',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: AppColors.primaryLight,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 48),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                color: AppColors.primary,
+                strokeWidth: 2.5,
+              ),
+            ),
           ],
         ),
       ),

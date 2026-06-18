@@ -36,7 +36,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
-    // Show dialog or snackbar on error
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next is AuthError) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -49,48 +48,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.white,
-              Color(0xfff4f7f5),
-              Color(0xffe2ebe3),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Form(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            child: Form(
               key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Logo
                   Image.asset(
                     'assets/images/logo.png',
-                    height: 160,
+                    height: 120,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Welcome text matching Stitch
+                  const Text(
+                    'Selamat Datang di BelanjaBunda',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Belanja Harian Murah & Cepat di Sukabumi',
+                    'Masuk untuk kemudahan belanja kebutuhan keluarga',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: AppColors.textGrey,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 40),
+
+                  // Email Field
                   TextFormField(
                     controller: _emailController,
                     decoration: const InputDecoration(
-                      labelText: 'Email',
+                      hintText: 'Email',
                       prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
+                      ),
                     ),
                     keyboardType: TextInputType.emailAddress,
                     validator: (value) {
@@ -104,11 +110,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
+
+                  // Password Field
                   TextFormField(
                     controller: _passwordController,
                     decoration: const InputDecoration(
-                      labelText: 'Kata Sandi',
-                      prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
+                      hintText: 'Password',
+                      prefixIcon: Icon(Icons.lock_outline_rounded, color: AppColors.primary),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
+                      ),
                     ),
                     obscureText: true,
                     validator: (value) {
@@ -121,6 +132,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       return null;
                     },
                   ),
+                  
+                  // Forgot Password Link
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerRight,
@@ -128,75 +141,115 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onPressed: () => context.push('/forgot-password'),
                       child: const Text(
                         'Lupa Kata Sandi?',
-                        style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.secondaryDark,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (authState is AuthLoading)
-                    const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                  else
-                    ElevatedButton(
-                      onPressed: _submit,
-                      child: const Text('Masuk'),
-                    ),
-                  const SizedBox(height: 16),
+
+                  // Submit Button
+                  SizedBox(
+                    height: 56,
+                    child: authState is AuthLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(color: AppColors.primary),
+                          )
+                        : ElevatedButton(
+                            onPressed: _submit,
+                            style: ElevatedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: const Text(
+                              'Masuk',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Divider "Atau"
                   if (authState is! AuthLoading) ...[
-                    Row(
-                      children: const [
-                        Expanded(child: Divider()),
+                    const Row(
+                      children: [
+                        Expanded(child: Divider(color: AppColors.border)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
-                            'atau masuk dengan',
-                            style: TextStyle(color: AppColors.textGrey, fontSize: 12),
+                            'Atau',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                        Expanded(child: Divider()),
+                        Expanded(child: Divider(color: AppColors.border)),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
+
+                    // Google Login Button
                     SizedBox(
-                      height: 40,
-                      child: OutlinedButton.icon(
+                      height: 54,
+                      child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.border, width: 1.5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                           backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF1F1F1F),
-                          side: const BorderSide(color: Color(0xFF747775), width: 1),
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          elevation: 0,
                         ),
                         onPressed: () => ref.read(authProvider.notifier).loginWithGoogle(),
-                        icon: Image.network(
-                          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/1024px-Google_%22G%22_logo.svg.png',
-                          height: 20,
-                          width: 20,
-                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.login, size: 20, color: Color(0xFF1F1F1F)),
-                        ),
-                        label: const Text(
-                          'Sign in with Google',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.25,
-                          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.network(
+                              'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/1024px-Google_%22G%22_logo.svg.png',
+                              height: 20,
+                              width: 20,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(Icons.login, size: 20, color: AppColors.textDark),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Lanjutkan dengan Google',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 32),
                   ],
+
+                  // Register Link
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Belum punya akun? '),
+                      const Text(
+                        'Belum punya akun? ',
+                        style: TextStyle(color: AppColors.textGrey, fontSize: 14),
+                      ),
                       GestureDetector(
                         onTap: () => context.push('/register'),
                         child: const Text(
-                          'Daftar Sekarang',
+                          'Daftar',
                           style: TextStyle(
                             color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -208,7 +261,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:belanjabunda/core/theme/colors.dart';
 import 'package:belanjabunda/features/auth/presentation/providers/auth_provider.dart';
 import 'package:belanjabunda/features/customer/presentation/providers/catalog_provider.dart';
@@ -98,12 +99,40 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 class _HomeTab extends ConsumerWidget {
   const _HomeTab();
 
+  Widget _buildTimerUnit(String val) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.textDark,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        val,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
-    final categories = ref.watch(categoriesProvider);
     final productsStream = ref.watch(productsProvider);
     final user = authState is Authenticated ? authState.user : null;
+
+    final displayedCategories = [
+      CategoryModel(id: 'lpg', name: 'Gas LPG', icon: '🔥'),
+      CategoryModel(id: 'beras', name: 'Sembako', icon: '🌾'),
+      CategoryModel(id: 'sayur', name: 'Sayur Segar', icon: '🥦'),
+      CategoryModel(id: 'telur', name: 'Lauk Pauk', icon: '🥩'),
+      CategoryModel(id: 'buah', name: 'Buah Segar', icon: '🍎'),
+      CategoryModel(id: 'frozen', name: 'Frozen Food', icon: '🧊'),
+      CategoryModel(id: 'rumah', name: 'Rumah Tangga', icon: '🧹'),
+      CategoryModel(id: 'galon', name: 'Galon Air', icon: '💧'),
+    ];
 
     return RefreshIndicator(
       onRefresh: () async => ref.refresh(productsProvider),
@@ -113,158 +142,182 @@ class _HomeTab extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header Greeting
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              color: AppColors.primary,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Halo, ${user?.fullName ?? "Bunda"} 👋',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Halo, ${user?.fullName ?? "Bunda"} 👋',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Mau belanja apa hari ini?',
+                        style: TextStyle(
+                          color: AppColors.textGrey,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Mau belanja apa hari ini?',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Search Bar
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primaryMint,
+                      shape: BoxShape.circle,
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: TextField(
-                      decoration: const InputDecoration(
-                        hintText: 'Cari sayur, beras, gas, galon air...',
-                        hintStyle: TextStyle(color: AppColors.textLight),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        prefixIcon: Icon(Icons.search, color: AppColors.primary),
-                        contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    child: IconButton(
+                      icon: const Icon(Icons.notifications_none_rounded, color: AppColors.primary),
+                      onPressed: () => context.push('/customer/notifications'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Search Bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border, width: 1.5),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                child: const TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Cari sayur, gas, atau kebutuhan dapur...',
+                    hintStyle: TextStyle(color: AppColors.textLight, fontSize: 14),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    prefixIcon: Icon(Icons.search_rounded, color: AppColors.primary),
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ),
+
+            // Promo Banner Slider
+            InkWell(
+              onTap: () => context.push('/customer/promo-voucher'),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                height: 120,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.secondary, Color(0xffdfb85e)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Promo Akhir Pekan',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Diskon sayur mayur sampai 30%\nGratis Ongkir se-Sukabumi!',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Promo Banner Slider (Static Beautiful Mock)
-            Container(
-              margin: const EdgeInsets.all(16),
-              height: 140,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.secondary, AppColors.secondaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                    Positioned(
+                      right: -10,
+                      bottom: -10,
+                      child: Icon(
+                        Icons.discount_rounded,
+                        size: 110,
+                        color: Colors.white.withValues(alpha: 0.12),
+                      ),
+                    )
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.secondary.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Text(
-                          'Promo Akhir Pekan',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Diskon sayur mayur sampai 30%\nGratis Ongkir se-Sukabumi!',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    bottom: 0,
-                    top: 0,
-                    child: Icon(
-                      Icons.discount_rounded,
-                      size: 100,
-                      color: Colors.white.withValues(alpha: 0.15),
-                    ),
-                  )
-                ],
               ),
             ),
 
-            // Categories Grid
+            // Categories Section
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
               child: Text(
-                'Kategori Belanja',
+                'Kategori Pilihan',
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
                 ),
               ),
             ),
+            const SizedBox(height: 8),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
-                childAspectRatio: 0.95,
+                childAspectRatio: 0.9,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 16,
               ),
-              itemCount: categories.length,
+              itemCount: displayedCategories.length,
               itemBuilder: (context, index) {
-                final cat = categories[index];
+                final cat = displayedCategories[index];
                 return InkWell(
-                  onTap: () {},
+                  onTap: () => context.push('/customer/category/${cat.id}'),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(16),
+                        width: 56,
+                        height: 56,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryMint,
+                          shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          cat.icon,
-                          style: const TextStyle(fontSize: 24),
+                        child: Center(
+                          child: Text(
+                            cat.icon,
+                            style: const TextStyle(fontSize: 26),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         cat.name,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
                         ),
                       ),
                     ],
@@ -272,37 +325,108 @@ class _HomeTab extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
 
-            // Products Grid
+            // Flash Sale Section
+            productsStream.when(
+              data: (products) {
+                final flashSaleProducts = products.where((p) => p.isFlashSale).toList();
+                if (flashSaleProducts.isEmpty) return const SizedBox.shrink();
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.error.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Lagi Flash Sale!',
+                              style: TextStyle(
+                                color: AppColors.error,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          _buildTimerUnit('02'),
+                          const Text(' : ', style: TextStyle(fontWeight: FontWeight.bold)),
+                          _buildTimerUnit('14'),
+                          const Text(' : ', style: TextStyle(fontWeight: FontWeight.bold)),
+                          _buildTimerUnit('32'),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              'Lihat Semua',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 210,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: flashSaleProducts.length,
+                        itemBuilder: (context, index) {
+                          return _FlashSaleCard(product: flashSaleProducts[index]);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                );
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (e, s) => const SizedBox.shrink(),
+            ),
+
+            // Products Grid Section
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
               child: Text(
                 'Produk Pilihan Populer',
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
                 ),
               ),
             ),
+            const SizedBox(height: 8),
             productsStream.when(
-              data: (products) => GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.73,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                ),
-                itemCount: products.length,
-                itemBuilder: (context, index) {
-                  final product = products[index];
-                  return _ProductCard(product: product);
-                },
-              ),
+              data: (products) {
+                final popularProducts = products.where((p) => !p.isFlashSale).toList();
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.72,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                  ),
+                  itemCount: popularProducts.length,
+                  itemBuilder: (context, index) {
+                    return ProductCard(product: popularProducts[index]);
+                  },
+                );
+              },
               loading: () => const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32.0),
@@ -325,87 +449,62 @@ class _HomeTab extends ConsumerWidget {
 }
 
 // ==========================================
-// PRODUCT CARD
+// FLASH SALE CARD
 // ==========================================
-class _ProductCard extends ConsumerWidget {
+class _FlashSaleCard extends ConsumerWidget {
   final ProductModel product;
-  const _ProductCard({required this.product});
+  const _FlashSaleCard({required this.product});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartNotifier = ref.read(cartProvider.notifier);
-    final favNotifier = ref.read(favoritesProvider.notifier);
-    final isFav = ref.watch(favoritesProvider).contains(product.id);
+    final activePrice = product.isFlashSale ? product.discountPrice : product.price;
 
-    return Card(
-      elevation: 0.5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border, width: 0.5),
+    return Container(
+      width: 145,
+      margin: const EdgeInsets.only(right: 12, bottom: 4, top: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: InkWell(
         onTap: () {
-          // Open detail sheet
           showModalBottomSheet(
             context: context,
             isScrollControlled: true,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            builder: (context) => _ProductDetailSheet(product: product),
+            builder: (context) => ProductDetailSheet(product: product),
           );
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Image + Favorite Button Overlay
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: Image.network(
-                    product.imageUrl,
-                    height: 120,
-                    width: double.infinity,
-                    fit: cropImage(product.categoryId),
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 120,
-                      color: AppColors.surface,
-                      child: const Icon(Icons.image_not_supported, color: AppColors.textLight),
+            Expanded(
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                    child: Image.network(
+                      product.imageUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: GestureDetector(
-                    onTap: () => favNotifier.toggleFavorite(product.id),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isFav ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
-                        color: isFav ? Colors.red : AppColors.textLight,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                ),
-                if (product.isFlashSale)
                   Positioned(
                     top: 8,
                     left: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.secondary,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
-                        'PROMO',
+                        '-30%',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 9,
@@ -414,7 +513,156 @@ class _ProductCard extends ConsumerWidget {
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Rp ${product.price.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textLight,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Rp ${activePrice.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          cartNotifier.addToCart(product);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${product.name} masuk keranjang!'),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// PRODUCT CARD
+// ==========================================
+class ProductCard extends ConsumerWidget {
+  final ProductModel product;
+  const ProductCard({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final favNotifier = ref.read(favoritesProvider.notifier);
+    final isFav = ref.watch(favoritesProvider).contains(product.id);
+    final activePrice = product.isFlashSale ? product.discountPrice : product.price;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1.5),
+      ),
+      child: InkWell(
+        onTap: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (context) => ProductDetailSheet(product: product),
+          );
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                    child: Image.network(
+                      product.imageUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: AppColors.surface,
+                        child: const Icon(Icons.image_not_supported, color: AppColors.textLight),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: GestureDetector(
+                      onTap: () => favNotifier.toggleFavorite(product.id),
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          isFav ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
+                          color: isFav ? Colors.red : AppColors.textLight,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(10.0),
@@ -426,63 +674,56 @@ class _ProductCard extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                       fontSize: 14,
                       color: AppColors.textDark,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  if (product.isFlashSale) ...[
-                    Text(
-                      'Rp ${product.price.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textLight,
-                        decoration: TextDecoration.lineThrough,
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    product.categoryId == 'sayur' ? '250g / Ikat' : 'Pcs / Satuan',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textGrey,
                     ),
-                    Text(
-                      'Rp ${product.discountPrice.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ] else ...[
-                    const SizedBox(height: 13),
-                    Text(
-                      'Rp ${product.price.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                  ),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 32,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Rp ${activePrice.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      onPressed: () {
-                        cartNotifier.addToCart(product);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('${product.name} masuk keranjang!'),
-                            duration: const Duration(seconds: 1),
+                      GestureDetector(
+                        onTap: () {
+                          cartNotifier.addToCart(product);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${product.name} masuk keranjang!'),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
                           ),
-                        );
-                      },
-                      child: const Text('Beli', style: TextStyle(fontSize: 12)),
-                    ),
-                  )
+                          child: const Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             )
@@ -491,21 +732,14 @@ class _ProductCard extends ConsumerWidget {
       ),
     );
   }
-
-  BoxFit cropImage(String categoryId) {
-    if (categoryId == 'sayur' || categoryId == 'buah') {
-      return BoxFit.cover;
-    }
-    return BoxFit.contain;
-  }
 }
 
 // ==========================================
 // PRODUCT DETAIL SHEET
 // ==========================================
-class _ProductDetailSheet extends ConsumerWidget {
+class ProductDetailSheet extends ConsumerWidget {
   final ProductModel product;
-  const _ProductDetailSheet({required this.product});
+  const ProductDetailSheet({super.key, required this.product});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -568,15 +802,23 @@ class _ProductDetailSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () {
-              cartNotifier.addToCart(product);
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${product.name} dimasukkan ke keranjang')),
-              );
-            },
-            child: const Text('Masukkan Keranjang'),
+          SizedBox(
+            height: 54,
+            child: ElevatedButton(
+              onPressed: () {
+                cartNotifier.addToCart(product);
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${product.name} dimasukkan ke keranjang')),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text('Masukkan Keranjang'),
+            ),
           ),
           const SizedBox(height: 24),
         ],
@@ -619,7 +861,7 @@ class _FavoritesTab extends ConsumerWidget {
           ),
           itemCount: favList.length,
           itemBuilder: (context, index) {
-            return _ProductCard(product: favList[index]);
+            return ProductCard(product: favList[index]);
           },
         );
       },
@@ -923,9 +1165,12 @@ class _CartTabState extends ConsumerState<_CartTab> {
           const SizedBox(height: 8),
           TextField(
             controller: _addressController,
+            readOnly: true,
+            onTap: () => context.push('/customer/pilih-lokasi'),
             decoration: const InputDecoration(
               labelText: 'Alamat Tujuan',
-              prefixIcon: Icon(Icons.location_on_outlined),
+              prefixIcon: Icon(Icons.location_on_outlined, color: AppColors.primary),
+              suffixIcon: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.primary),
             ),
           ),
           const SizedBox(height: 16),
@@ -1052,6 +1297,58 @@ class _ProfileTab extends ConsumerWidget {
                     ),
                   )
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            color: const Color(0xff0f172a),
+            child: InkWell(
+              onTap: () => context.push('/customer/gabung-member'),
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Member Prioritas',
+                            style: TextStyle(
+                              color: AppColors.secondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Gabung Member Prioritas',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Dapatkan gratis ongkir dan diskon akhir pekan!',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

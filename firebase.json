@@ -1,5 +1,25 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "belanjabunda-520d8",
+          "appId": "1:624677235506:android:e121bb572a4e216d3b852b",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "belanjabunda-520d8",
+          "configurations": {
+            "android": "1:624677235506:android:e121bb572a4e216d3b852b",
+            "ios": "1:624677235506:ios:c096b5996e3ffcd53b852b"
+          }
+        }
+      }
+    }
   }
 }
