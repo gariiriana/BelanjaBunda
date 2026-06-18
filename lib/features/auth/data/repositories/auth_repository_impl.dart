@@ -18,7 +18,20 @@ class AuthRepositoryImpl implements AuthRepository {
     if (doc.exists && doc.data() != null) {
       return UserModel.fromMap(doc.data()!, firebaseUser.uid);
     }
-    return null;
+
+    // Auto-create profile in Firestore if it doesn't exist
+    final user = UserModel(
+      uid: firebaseUser.uid,
+      fullName: firebaseUser.displayName ?? (firebaseUser.email?.split('@').first ?? 'Pelanggan'),
+      phoneNumber: firebaseUser.phoneNumber ?? '',
+      email: firebaseUser.email ?? '',
+      photoUrl: firebaseUser.photoURL ?? '',
+      role: 'customer',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _firestore.collection('users').doc(firebaseUser.uid).set(user.toMap());
+    return user;
   }
 
   @override
@@ -33,7 +46,21 @@ class AuthRepositoryImpl implements AuthRepository {
     if (doc.exists && doc.data() != null) {
       return UserModel.fromMap(doc.data()!, uid);
     }
-    throw Exception('Data profil user tidak ditemukan.');
+
+    // Auto-create profile in Firestore if it doesn't exist
+    final firebaseUser = credential.user!;
+    final user = UserModel(
+      uid: uid,
+      fullName: firebaseUser.displayName ?? email.split('@').first,
+      phoneNumber: firebaseUser.phoneNumber ?? '',
+      email: email,
+      photoUrl: firebaseUser.photoURL ?? '',
+      role: 'customer',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _firestore.collection('users').doc(uid).set(user.toMap());
+    return user;
   }
 
   @override

@@ -29,7 +29,7 @@ service cloud.firestore {
     
     // Helper function to check if user is customer
     function isCustomer() {
-      return hasRole('customer');
+      return hasRole('pelanggan');
     }
 
     // --- Users Collection ---
@@ -38,7 +38,7 @@ service cloud.firestore {
       allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin() || isCourier());
       
       // Anyone authenticated can create their own profile, but must register as a customer (unless admin)
-      allow create: if isAuthenticated() && request.auth.uid == userId && (request.resource.data.role == 'customer' || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId && (request.resource.data.role == 'pelanggan' || isAdmin());
       
       // Users can update their profile, but cannot change their role (only admin can change roles)
       allow update: if isAuthenticated() && request.auth.uid == userId && 

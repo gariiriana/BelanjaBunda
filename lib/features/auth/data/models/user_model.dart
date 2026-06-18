@@ -50,20 +50,22 @@ class UserModel {
       'phoneNumber': phoneNumber,
       'email': email,
       'photoUrl': photoUrl,
-      'role': role,
+      'role': role == 'customer' ? 'pelanggan' : role,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
   }
 
   factory UserModel.fromMap(Map<String, dynamic> map, String docId) {
+    final rawRole = map['role'] ?? 'customer';
+    final mappedRole = rawRole == 'pelanggan' ? 'customer' : rawRole;
     return UserModel(
       uid: docId,
       fullName: map['fullName'] ?? '',
       phoneNumber: map['phoneNumber'] ?? '',
       email: map['email'] ?? '',
       photoUrl: map['photoUrl'] ?? '',
-      role: map['role'] ?? 'customer',
+      role: mappedRole,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
